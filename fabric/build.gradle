@@ -35,8 +35,8 @@ dependencies {
 
     if (load_testing_mods.toBoolean()) {
         localRuntime("mezz.jei:jei-${minecraft_version}-fabric:${jei_version}")
-        localRuntime("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}")
-        localRuntime("maven.modrinth:better-recipe-book-extended:${brbe_version}-fabric,$minecraft_version")
+        // localRuntime("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}")
+        // localRuntime("maven.modrinth:better-recipe-book-extended:${brbe_version}-fabric,$minecraft_version")
     }
 
     common(project(path: ':common')) { transitive = false }

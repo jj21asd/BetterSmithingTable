@@ -7,7 +7,10 @@ import dev.jjblock21.bst.BstConfig;
 import dev.jjblock21.bst.BstMain;
 import dev.jjblock21.bst.core.SmithingPreview;
 import dev.jjblock21.bst.core.SmithingPreviewHolder;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
 import net.minecraft.client.gui.screens.inventory.ItemCombinerScreen;
 import net.minecraft.client.gui.screens.inventory.SmithingScreen;
@@ -18,11 +21,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
 import org.joml.Quaternionfc;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -30,7 +35,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.function.Function;
 
 @Mixin(SmithingScreen.class)
 public abstract class MixinSmithingScreen extends ItemCombinerScreen<SmithingMenu> implements SmithingPreviewHolder {
@@ -87,9 +95,16 @@ public abstract class MixinSmithingScreen extends ItemCombinerScreen<SmithingMen
     }
 
     // hide the weird tooltips that no other menu has
-    @Inject(method = "extractOnboardingTooltips", at = @At("HEAD"), cancellable = true)
-    private void renderOnboardingTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
-        ci.cancel();
+    @Redirect(
+        method = "updateSlotWidgets",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/components/inventory/SlotWidget;defaultTooltipWithCustomEmpty(Lnet/minecraft/client/Minecraft;Ljava/util/function/Function;)Lnet/minecraft/client/gui/components/inventory/SlotWidget$TooltipProvider;"
+        )
+    )
+    private SlotWidget.TooltipProvider createSlotTooltip(Minecraft minecraft,
+                                                         Function<Slot, @Nullable Tooltip> empty) {
+        return SlotWidget.defaultTooltip(minecraft);
     }
 
     // hide the weird slot icons
@@ -97,11 +112,11 @@ public abstract class MixinSmithingScreen extends ItemCombinerScreen<SmithingMen
         method = "extractBackground",
         at = @At(
             value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/screens/inventory/CyclingSlotBackground;extractRenderState(Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/client/gui/GuiGraphicsExtractor;FII)V"
+            target = "Lnet/minecraft/client/gui/screens/inventory/CyclingSlotBackground;extractRenderState(Lnet/minecraft/world/inventory/AbstractContainerMenu;Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"
         )
     )
     private boolean shouldRenderSlotBackground(CyclingSlotBackground instance, AbstractContainerMenu menu,
-                                               GuiGraphicsExtractor graphics, float a, int left, int top) {
+                                               GuiGraphicsExtractor graphics, int left, int top) {
         return false;
     }
 

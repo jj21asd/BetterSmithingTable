@@ -54,7 +54,7 @@ public class SmithingPreview {
         float dt = 0;
         if (lastFrame >= 0) {
             dt = (float) ((now - lastFrame) / 1e9d);
-            dt = Mth.clamp(dt, 0, 0.2f);
+            dt = Math.clamp(dt, 0, 0.2f);
         }
         lastFrame = now;
         return dt;
