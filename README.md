@@ -16,4 +16,5 @@ The source code for each version of Minecraft lives on its own branch:
 - `26.1`: Source code for 26.1.x
 - `26.2`: Source code for 26.2
 - `26.3`: Source code for 26.3
+- `26.4`: Source code for 26.4 and 26.4.1
 - `legacy/...`: Old branches from the previous (messy) version of this repository
